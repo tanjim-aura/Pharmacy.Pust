@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Pharmacy Department Portal — Pabna University of Science and Technology (PUST)" />
+  <title>Pharmacy Department Portal | PUST</title>
+  <link rel="icon" href="https://pust.ac.bd/includes/images/pust_logo.png" type="image/png" />
+  <style>
+/* ============================================================
+   PUST Pharmacy Department Portal — styles.css
+   Developed by Tanjim
+   ============================================================ */
+
+/* ── Reset & Base ─────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy:      #0A0E27;
+  --navy-mid:  #0F1535;
+  --indigo:    #4F46E5;
+  --indigo-lt: #6366F1;
+  --cyan:      #06B6D4;
+  --cyan-lt:   #22D3EE;
+  --violet:    #7C3AED;
+  --white:     #F0F4FF;
+  --white-dim: rgba(240, 244, 255, 0.7);
+  --glass:     rgba(255, 255, 255, 0.07);
+  --glass-bd:  rgba(255, 255, 255, 0.12);
+  --glass-hov: rgba(255, 255, 255, 0.13);
+  --glow-ind:  rgba(79, 70, 229, 0.45);
+  --glow-cyn:  rgba(6, 182, 212, 0.45);
+  --radius:    16px;
+  --radius-lg: 24px;
+  --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── Loading Screen ───────────────────────────────────────── */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--navy);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 24px;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+
+.loader-ring {
+  width: 72px; height: 72px;
+  border: 3px solid var(--glass-bd);
+  border-top-color: var(--cyan);
+  border-right-color: var(--indigo);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+.loader-text {
+  font-size: 0.85rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--white-dim);
+  animation: pulse-text 1.5s ease-in-out infinite;
+}
+
+/* ── Animated Background ──────────────────────────────────── */
+#bg-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+
+.bg-gradient-orb {
+  position: fixed; border-radius: 50%;
+  filter: blur(100px); pointer-events: none; z-index: 0;
+}
+.orb-1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--glow-ind) 0%, transparent 70%);
+  top: -200px; left: -200px;
+  animation: orb-drift-1 18s ease-in-out infinite alternate;
+}
+.orb-2 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--glow-cyn) 0%, transparent 70%);
+  bottom: -150px; right: -150px;
+  animation: orb-drift-2 22s ease-in-out infinite alternate;
+}
+.orb-3 {
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.3) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  animation: orb-drift-3 15s ease-in-out infinite alternate;
+}
+
+/* ── Navbar ───────────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 0 5%;
+  background: rgba(10, 14, 39, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-bd);
+  display: flex; align-items: center; justify-content: space-between;
+  height: 68px;
+  transition: background var(--transition);
+}
+nav.scrolled { background: rgba(10, 14, 39, 0.95); }
+
+.nav-brand {
+  display: flex; align-items: center; gap: 12px;
+  text-decoration: none;
+}
+.nav-logo {
+  width: 42px; height: 42px; object-fit: contain;
+  filter: drop-shadow(0 0 8px var(--cyan));
+}
+.nav-title {
+  display: flex; flex-direction: column;
+}
+.nav-title span:first-child {
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em;
+  color: var(--cyan); text-transform: uppercase;
+}
+.nav-title span:last-child {
+  font-size: 0.65rem; color: var(--white-dim); letter-spacing: 0.03em;
+}
+
+.nav-links {
+  display: flex; align-items: center; gap: 8px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--white-dim); text-decoration: none;
+  font-size: 0.82rem; letter-spacing: 0.03em;
+  padding: 6px 14px; border-radius: 8px;
+  transition: all var(--transition);
+}
+.nav-links a:hover {
+  color: var(--white);
+  background: var(--glass);
+}
+
+.nav-cta {
+  background: linear-gradient(135deg, var(--indigo), var(--cyan)) !important;
+  color: var(--white) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 0 20px var(--glow-ind);
+}
+.nav-cta:hover {
+  box-shadow: 0 0 30px var(--glow-cyn) !important;
+  transform: translateY(-1px);
+}
+
+.hamburger {
+  display: none; flex-direction: column;
+  gap: 5px; cursor: pointer; padding: 4px;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--white); border-radius: 2px;
+  transition: all var(--transition);
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* mobile drawer */
+.mobile-menu {
+  display: none; position: fixed;
+  top: 68px; left: 0; right: 0; z-index: 99;
+  background: rgba(10, 14, 39, 0.97);
+  backdrop-filter: blur(20px);
+  padding: 20px 5%;
+  border-bottom: 1px solid var(--glass-bd);
+  flex-direction: column; gap: 4px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  color: var(--white-dim); text-decoration: none;
+  font-size: 0.9rem; padding: 10px 14px; border-radius: 8px;
+  transition: all var(--transition);
+}
+.mobile-menu a:hover { color: var(--white); background: var(--glass); }
+
+/* ── Hero ─────────────────────────────────────────────────── */
+#hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 120px 5% 80px;
+  overflow: hidden;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--glass); border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(10px);
+  padding: 6px 18px; border-radius: 100px;
+  font-size: 0.78rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--cyan);
+  margin-bottom: 32px;
+  animation: fade-up 0.8s ease both;
+}
+.hero-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+.hero-logo-wrap {
+  position: relative; display: inline-block;
+  margin-bottom: 28px;
+  animation: fade-up 0.8s 0.1s ease both;
+}
+.hero-logo {
+  width: 130px; height: 130px; object-fit: contain;
+  filter: drop-shadow(0 0 24px var(--cyan)) drop-shadow(0 0 48px var(--indigo));
+  animation: logo-pulse 3s ease-in-out infinite;
+}
+.hero-logo-ring {
+  position: absolute; inset: -14px;
+  border: 1px solid var(--glass-bd); border-radius: 50%;
+  animation: ring-spin 12s linear infinite;
+}
+.hero-logo-ring::before {
+  content: '';
+  position: absolute; width: 8px; height: 8px;
+  background: var(--cyan); border-radius: 50%;
+  box-shadow: 0 0 12px var(--cyan);
+  top: -4px; left: 50%; transform: translateX(-50%);
+}
+
+.hero-dept {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 800; letter-spacing: -0.02em;
+  line-height: 1.1;
+  background: linear-gradient(135deg, var(--white) 0%, var(--cyan-lt) 50%, var(--indigo-lt) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 10px;
+  animation: fade-up 0.8s 0.2s ease both;
+}
+.hero-univ {
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  color: var(--white-dim); font-weight: 400;
+  letter-spacing: 0.02em;
+  margin-bottom: 16px;
+  animation: fade-up 0.8s 0.3s ease both;
+}
+.hero-sub {
+  font-size: 0.9rem; color: rgba(240,244,255,0.45);
+  margin-bottom: 48px; max-width: 560px;
+  animation: fade-up 0.8s 0.4s ease both;
+}
+
+.hero-buttons {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  justify-content: center;
+  animation: fade-up 0.8s 0.5s ease both;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 28px; border-radius: 12px;
+  font-size: 0.88rem; font-weight: 600; letter-spacing: 0.04em;
+  text-decoration: none; cursor: pointer; border: none;
+  transition: all var(--transition);
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--indigo) 0%, var(--cyan) 100%);
+  color: var(--white);
+  box-shadow: 0 4px 24px var(--glow-ind);
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 36px var(--glow-cyn);
+}
+.btn-ghost {
+  background: var(--glass); border: 1px solid var(--glass-bd);
+  color: var(--white);
+  backdrop-filter: blur(10px);
+}
+.btn-ghost:hover {
+  background: var(--glass-hov);
+  border-color: var(--cyan);
+  transform: translateY(-3px);
+}
+
+.hero-scroll {
+  position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  color: var(--white-dim); font-size: 0.72rem; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: fade-up 0.8s 0.8s ease both;
+}
+.scroll-arrow {
+  width: 24px; height: 24px;
+  border-right: 2px solid var(--cyan);
+  border-bottom: 2px solid var(--cyan);
+  transform: rotate(45deg);
+  animation: scroll-bounce 1.8s ease-in-out infinite;
+}
+
+/* ── Stats Bar ────────────────────────────────────────────── */
+#stats {
+  position: relative; z-index: 1;
+  background: var(--glass);
+  border-top: 1px solid var(--glass-bd);
+  border-bottom: 1px solid var(--glass-bd);
+  backdrop-filter: blur(20px);
+  padding: 32px 5%;
+}
+.stats-grid {
+  max-width: 900px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+.stat-item {
+  text-align: center; padding: 12px 8px;
+  border-right: 1px solid var(--glass-bd);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-size: 2rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--cyan), var(--indigo-lt));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; display: block;
+}
+.stat-label {
+  font-size: 0.72rem; color: var(--white-dim);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* ── Sections common ──────────────────────────────────────── */
+section { position: relative; z-index: 1; padding: 90px 5%; }
+
+.section-label {
+  display: inline-block;
+  font-size: 0.72rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--cyan);
+  font-weight: 600; margin-bottom: 12px;
+}
+.section-title {
+  font-size: clamp(1.7rem, 3.5vw, 2.6rem);
+  font-weight: 800; letter-spacing: -0.02em; line-height: 1.15;
+  margin-bottom: 16px;
+}
+.section-sub {
+  color: var(--white-dim); font-size: 0.95rem;
+  max-width: 600px; line-height: 1.7;
+}
+.section-centered { text-align: center; }
+.section-centered .section-sub { margin: 0 auto; }
+
+.divider {
+  width: 56px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--indigo), var(--cyan));
+  margin: 20px 0 48px;
+}
+.divider.centered { margin: 20px auto 48px; }
+
+/* ── Quick Access Cards ───────────────────────────────────── */
+#quick-access { background: transparent; }
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px; max-width: 1100px; margin: 0 auto;
+}
+.access-card {
+  position: relative; overflow: hidden;
+  background: var(--glass);
+  border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius-lg);
+  padding: 36px 28px 28px;
+  text-decoration: none; color: var(--white);
+  cursor: pointer; display: block;
+  transition: all var(--transition);
+  group: true;
+}
+.access-card::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--glow-ind), var(--glow-cyn));
+  opacity: 0; transition: opacity var(--transition);
+}
+.access-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--cyan);
+  box-shadow: 0 20px 60px rgba(6, 182, 212, 0.2), 0 0 0 1px var(--cyan);
+}
+.access-card:hover::before { opacity: 0.06; }
+
+.card-glow {
+  position: absolute; top: -60px; right: -60px;
+  width: 180px; height: 180px; border-radius: 50%;
+  filter: blur(60px); transition: opacity var(--transition);
+  opacity: 0.4;
+}
+.card-1 .card-glow { background: var(--indigo); }
+.card-2 .card-glow { background: var(--cyan); }
+.card-3 .card-glow { background: var(--violet); }
+.access-card:hover .card-glow { opacity: 0.8; }
+
+.card-icon {
+  width: 60px; height: 60px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; margin-bottom: 20px;
+  position: relative; z-index: 1;
+  transition: transform var(--transition);
+}
+.card-1 .card-icon { background: linear-gradient(135deg, rgba(79,70,229,0.25), rgba(79,70,229,0.1)); border: 1px solid rgba(79,70,229,0.3); }
+.card-2 .card-icon { background: linear-gradient(135deg, rgba(6,182,212,0.25), rgba(6,182,212,0.1)); border: 1px solid rgba(6,182,212,0.3); }
+.card-3 .card-icon { background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(124,58,237,0.1)); border: 1px solid rgba(124,58,237,0.3); }
+.access-card:hover .card-icon { transform: scale(1.1) rotate(5deg); }
+
+.card-label {
+  font-size: 0.7rem; letter-spacing: 0.15em;
+  text-transform: uppercase; margin-bottom: 8px;
+  position: relative; z-index: 1;
+}
+.card-1 .card-label { color: var(--indigo-lt); }
+.card-2 .card-label { color: var(--cyan); }
+.card-3 .card-label { color: #A78BFA; }
+
+.card-title {
+  font-size: 1.3rem; font-weight: 700; margin-bottom: 10px;
+  position: relative; z-index: 1; line-height: 1.2;
+}
+.card-desc {
+  font-size: 0.82rem; color: var(--white-dim); line-height: 1.6;
+  margin-bottom: 20px; position: relative; z-index: 1;
+}
+.card-arrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.8rem; font-weight: 600;
+  position: relative; z-index: 1;
+  transition: gap var(--transition);
+}
+.card-1 .card-arrow { color: var(--indigo-lt); }
+.card-2 .card-arrow { color: var(--cyan); }
+.card-3 .card-arrow { color: #A78BFA; }
+.access-card:hover .card-arrow { gap: 10px; }
+
+/* ── Welcome Section ──────────────────────────────────────── */
+#welcome {
+  background: linear-gradient(135deg, rgba(79,70,229,0.05) 0%, rgba(6,182,212,0.05) 100%);
+  border-top: 1px solid var(--glass-bd);
+  border-bottom: 1px solid var(--glass-bd);
+}
+.welcome-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 64px; align-items: center; max-width: 1100px; margin: 0 auto;
+}
+.welcome-img-wrap {
+  position: relative;
+}
+.welcome-glass-card {
+  background: var(--glass); border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(20px);
+  border-radius: var(--radius-lg); padding: 32px;
+  position: relative; overflow: hidden;
+}
+.welcome-glass-card::after {
+  content: '⚗️';
+  position: absolute; bottom: -20px; right: -10px;
+  font-size: 120px; opacity: 0.04;
+}
+.welcome-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.2);
+  border-radius: 100px; padding: 5px 12px;
+  font-size: 0.75rem; color: var(--cyan); margin-bottom: 16px;
+}
+.welcome-quote {
+  font-size: 1.1rem; font-style: italic; line-height: 1.7;
+  color: var(--white-dim); margin-bottom: 20px;
+}
+.welcome-author {
+  font-size: 0.8rem; color: var(--white); font-weight: 600;
+}
+.welcome-author span { color: var(--white-dim); font-weight: 400; }
+
+.welcome-features {
+  display: flex; flex-direction: column; gap: 16px;
+  margin-top: 32px;
+}
+.feature-row {
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.feature-icon {
+  width: 42px; height: 42px; min-width: 42px; border-radius: 10px;
+  background: var(--glass); border: 1px solid var(--glass-bd);
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+}
+.feature-text h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
+.feature-text p { font-size: 0.78rem; color: var(--white-dim); line-height: 1.5; }
+
+/* ── Overview Section ─────────────────────────────────────── */
+#overview { background: transparent; }
+
+.overview-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; max-width: 1100px; margin: 0 auto;
+}
+.ov-card {
+  background: var(--glass); border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(16px); border-radius: var(--radius);
+  padding: 28px 24px; transition: all var(--transition);
+}
+.ov-card:hover {
+  background: var(--glass-hov); border-color: var(--indigo-lt);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(79,70,229,0.15);
+}
+.ov-num {
+  font-size: 0.7rem; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--cyan);
+  font-weight: 700; margin-bottom: 12px; display: block;
+}
+.ov-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.ov-card p { font-size: 0.8rem; color: var(--white-dim); line-height: 1.6; }
+
+/* ── Resources Section ────────────────────────────────────── */
+#resources {
+  background: linear-gradient(135deg, rgba(124,58,237,0.06) 0%, rgba(79,70,229,0.06) 100%);
+  border-top: 1px solid var(--glass-bd);
+  border-bottom: 1px solid var(--glass-bd);
+}
+.resources-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 16px; max-width: 1100px; margin: 0 auto;
+}
+.res-card {
+  background: var(--glass); border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(16px); border-radius: var(--radius);
+  padding: 24px 20px; text-align: center;
+  transition: all var(--transition); cursor: default;
+}
+.res-card:hover {
+  background: var(--glass-hov); border-color: var(--violet);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(124,58,237,0.2);
+}
+.res-icon { font-size: 2rem; display: block; margin-bottom: 12px; }
+.res-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+.res-card p { font-size: 0.76rem; color: var(--white-dim); line-height: 1.5; }
+
+/* ── Dashboard Section ────────────────────────────────────── */
+#dashboard { background: transparent; }
+.dashboard-wrap {
+  max-width: 1100px; margin: 0 auto;
+  background: var(--glass); border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(20px); border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.dash-header {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--glass-bd);
+  display: flex; align-items: center; gap: 10px;
+}
+.dash-dot { width: 10px; height: 10px; border-radius: 50%; }
+.dash-dot:nth-child(1) { background: #FF5F57; }
+.dash-dot:nth-child(2) { background: #FEBC2E; }
+.dash-dot:nth-child(3) { background: #28C840; }
+.dash-title { margin-left: 8px; font-size: 0.82rem; color: var(--white-dim); letter-spacing: 0.05em; }
+.dash-body { padding: 28px; }
+.dash-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin-bottom: 16px;
+}
+.dash-row:last-child { margin-bottom: 0; }
+.dash-item {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--glass-bd);
+  border-radius: 12px; padding: 16px 18px;
+  display: flex; align-items: center; gap: 12px;
+  transition: all var(--transition); cursor: default;
+}
+.dash-item:hover {
+  background: var(--glass); border-color: var(--indigo-lt);
+}
+.dash-item-icon { font-size: 1.3rem; }
+.dash-item-text h5 { font-size: 0.82rem; font-weight: 600; }
+.dash-item-text p { font-size: 0.72rem; color: var(--white-dim); }
+
+/* ── Contact Section ──────────────────────────────────────── */
+#contact {
+  background: linear-gradient(135deg, rgba(6,182,212,0.05) 0%, rgba(79,70,229,0.05) 100%);
+  border-top: 1px solid var(--glass-bd);
+}
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 48px; max-width: 1100px; margin: 0 auto;
+}
+.contact-info { display: flex; flex-direction: column; gap: 20px; }
+.contact-item {
+  display: flex; gap: 16px; align-items: flex-start;
+  background: var(--glass); border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(12px); border-radius: var(--radius);
+  padding: 20px; transition: all var(--transition);
+}
+.contact-item:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 4px 20px rgba(6,182,212,0.1);
+}
+.contact-icon {
+  width: 44px; height: 44px; min-width: 44px;
+  background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.2);
+  border-radius: 10px; display: flex;
+  align-items: center; justify-content: center; font-size: 1.1rem;
+}
+.contact-item h4 { font-size: 0.82rem; font-weight: 700; color: var(--cyan); margin-bottom: 4px; }
+.contact-item p, .contact-item a {
+  font-size: 0.8rem; color: var(--white-dim); text-decoration: none; line-height: 1.5;
+}
+.contact-item a:hover { color: var(--cyan); }
+
+.contact-map-card {
+  background: var(--glass); border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(16px); border-radius: var(--radius-lg);
+  padding: 32px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  gap: 16px; min-height: 280px;
+  position: relative; overflow: hidden;
+}
+.contact-map-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(79,70,229,0.1) 0%, transparent 70%);
+}
+.map-icon { font-size: 3.5rem; }
+.contact-map-card h3 { font-size: 1.1rem; font-weight: 700; position: relative; z-index: 1; }
+.contact-map-card p { font-size: 0.82rem; color: var(--white-dim); position: relative; z-index: 1; line-height: 1.6; }
+
+/* ── Footer ───────────────────────────────────────────────── */
+footer {
+  position: relative; z-index: 1;
+  background: rgba(5, 7, 20, 0.9);
+  border-top: 1px solid var(--glass-bd);
+  padding: 48px 5% 28px;
+}
+.footer-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px; max-width: 1100px; margin: 0 auto 40px;
+}
+.footer-brand { display: flex; flex-direction: column; gap: 12px; }
+.footer-logo { display: flex; align-items: center; gap: 10px; }
+.footer-logo img { width: 40px; filter: drop-shadow(0 0 8px var(--cyan)); }
+.footer-logo-text { font-size: 0.85rem; font-weight: 700; color: var(--white); }
+.footer-desc { font-size: 0.78rem; color: var(--white-dim); line-height: 1.7; }
+.footer-col h5 {
+  font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cyan); font-weight: 600; margin-bottom: 14px;
+}
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.footer-col li a {
+  font-size: 0.78rem; color: var(--white-dim); text-decoration: none;
+  transition: color var(--transition);
+}
+.footer-col li a:hover { color: var(--white); }
+
+.footer-bottom {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 24px; border-top: 1px solid var(--glass-bd);
+  flex-wrap: wrap; gap: 12px;
+}
+.footer-bottom p { font-size: 0.75rem; color: var(--white-dim); }
+.footer-bottom span { color: var(--cyan); font-weight: 600; }
+.footer-dev {
+  font-size: 0.75rem; color: var(--white-dim);
+}
+.footer-dev strong { color: var(--indigo-lt); }
+
+/* ── Scroll Reveal ────────────────────────────────────────── */
+.reveal {
+  opacity: 0; transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── Back to Top ──────────────────────────────────────────── */
+#btt {
+  position: fixed; bottom: 28px; right: 28px; z-index: 200;
+  width: 48px; height: 48px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--indigo), var(--cyan));
+  border: none; color: var(--white); font-size: 1.1rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px var(--glow-ind);
+  opacity: 0; transform: translateY(16px);
+  transition: all var(--transition); pointer-events: none;
+}
+#btt.visible { opacity: 1; transform: translateY(0); pointer-events: all; }
+#btt:hover { box-shadow: 0 8px 32px var(--glow-cyn); transform: translateY(-2px); }
+
+/* ── Keyframe Animations ──────────────────────────────────── */
+@keyframes spin           { to { transform: rotate(360deg); } }
+@keyframes pulse-text     { 0%,100%{opacity:.5} 50%{opacity:1} }
+@keyframes fade-up        { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes blink          { 0%,100%{opacity:1} 50%{opacity:0.3} }
+@keyframes logo-pulse     { 0%,100%{filter:drop-shadow(0 0 24px var(--cyan)) drop-shadow(0 0 48px var(--indigo))} 50%{filter:drop-shadow(0 0 40px var(--cyan)) drop-shadow(0 0 80px var(--indigo))} }
+@keyframes ring-spin      { to{transform:rotate(360deg)} }
+@keyframes scroll-bounce  { 0%,100%{transform:rotate(45deg) translateY(0)} 50%{transform:rotate(45deg) translateY(6px)} }
+@keyframes orb-drift-1    { from{transform:translate(0,0)} to{transform:translate(80px,60px)} }
+@keyframes orb-drift-2    { from{transform:translate(0,0)} to{transform:translate(-60px,-80px)} }
+@keyframes orb-drift-3    { from{transform:translate(-50%,-50%)} to{transform:translate(-40%,-60%)} }
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .cards-grid           { grid-template-columns: 1fr 1fr; }
+  .overview-cards       { grid-template-columns: 1fr 1fr; }
+  .resources-grid       { grid-template-columns: 1fr 1fr; }
+  .footer-grid          { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  .nav-links            { display: none; }
+  .hamburger            { display: flex; }
+  .cards-grid           { grid-template-columns: 1fr; }
+  .welcome-grid         { grid-template-columns: 1fr; gap: 32px; }
+  .overview-cards       { grid-template-columns: 1fr; }
+  .resources-grid       { grid-template-columns: 1fr 1fr; }
+  .contact-grid         { grid-template-columns: 1fr; }
+  .stats-grid           { grid-template-columns: 1fr 1fr; }
+  .stat-item            { border-right: none; border-bottom: 1px solid var(--glass-bd); }
+  .stat-item:nth-child(2n) { border-right: none; }
+  .stat-item:last-child, .stat-item:nth-last-child(2) { border-bottom: none; }
+  .dash-row             { grid-template-columns: 1fr; }
+  .footer-grid          { grid-template-columns: 1fr; gap: 24px; }
+  .footer-bottom        { flex-direction: column; text-align: center; }
+  section               { padding: 64px 5%; }
+}
+
+@media (max-width: 480px) {
+  .resources-grid       { grid-template-columns: 1fr; }
+  .hero-logo            { width: 100px; height: 100px; }
+  .hero-buttons         { flex-direction: column; }
+  .btn                  { width: 100%; justify-content: center; }
+  #btt                  { bottom: 16px; right: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ── Loading Screen ────────────────────────────────────── -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <p class="loader-text">Loading Portal…</p>
+</div>
+
+<!-- ── Animated Background ───────────────────────────────── -->
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div class="bg-gradient-orb orb-1" aria-hidden="true"></div>
+<div class="bg-gradient-orb orb-2" aria-hidden="true"></div>
+<div class="bg-gradient-orb orb-3" aria-hidden="true"></div>
+
+<!-- ── Navbar ────────────────────────────────────────────── -->
+<nav role="navigation" aria-label="Main navigation">
+  <a href="#hero" class="nav-brand" aria-label="PUST Pharmacy Home">
+    <img src="https://pust.ac.bd/includes/images/pust_logo.png"
+         alt="PUST Logo" class="nav-logo" loading="lazy" />
+    <div class="nav-title">
+      <span>Pharmacy Dept.</span>
+      <span>Pabna University of Science &amp; Technology</span>
+    </div>
+  </a>
+
+  <ul class="nav-links" role="list">
+    <li><a href="#welcome">Welcome</a></li>
+    <li><a href="#quick-access">Quick Access</a></li>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#resources">Resources</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li>
+      <a href="https://pust.ac.bd/academic/departments/dept_teachers/D13"
+         target="_blank" rel="noopener" class="nav-cta">Faculty</a>
+    </li>
+  </ul>
+
+  <button id="hamburger" class="hamburger" aria-label="Toggle menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+  <a href="#welcome">Welcome</a>
+  <a href="#quick-access">Quick Access</a>
+  <a href="#overview">Overview</a>
+  <a href="#resources">Resources</a>
+  <a href="#dashboard">Dashboard</a>
+  <a href="#contact">Contact</a>
+  <a href="https://pust.ac.bd/academic/departments/dept_teachers/D13"
+     target="_blank" rel="noopener">Faculty</a>
+</div>
+
+<!-- ── Hero ──────────────────────────────────────────────── -->
+<section id="hero" aria-labelledby="hero-heading">
+  <div class="hero-badge" aria-label="Status indicator">
+    <span class="hero-badge-dot"></span>
+    Academic Year 2024–25 &nbsp;·&nbsp; Pharmacy Department Portal
+  </div>
+
+  <div class="hero-logo-wrap">
+    <img src="https://pust.ac.bd/includes/images/pust_logo.png"
+         alt="Pabna University of Science and Technology Logo"
+         class="hero-logo" />
+    <div class="hero-logo-ring" aria-hidden="true"></div>
+  </div>
+
+  <h1 class="hero-dept" id="hero-heading">Pharmacy Department Portal</h1>
+  <p class="hero-univ">Pabna University of Science &amp; Technology</p>
+  <p class="hero-sub">
+    Advancing pharmaceutical sciences through world-class education,
+    research, and innovation since the founding of PUST.
+  </p>
+
+  <div class="hero-buttons">
+    <a href="https://pust.ac.bd/admission" target="_blank" rel="noopener"
+       class="btn btn-primary">
+      🎓 Admission Notice
+    </a>
+    <a href="https://pust.ac.bd/notices/general" target="_blank" rel="noopener"
+       class="btn btn-ghost">
+      📢 General Notices
+    </a>
+  </div>
+
+  <div class="hero-scroll" aria-hidden="true">
+    <span>Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ── Stats Bar ─────────────────────────────────────────── -->
+<div id="stats" role="region" aria-label="Department statistics">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <span class="stat-num" data-count="15" data-suffix="+">0+</span>
+      <span class="stat-label">Expert Faculty</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-count="500" data-suffix="+">0+</span>
+      <span class="stat-label">Active Students</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-count="50" data-suffix="+">0+</span>
+      <span class="stat-label">Research Papers</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-count="10" data-suffix="+">0+</span>
+      <span class="stat-label">Years of Excellence</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Access Cards ────────────────────────────────── -->
+<section id="quick-access" aria-labelledby="qa-heading">
+  <div class="section-centered">
+    <span class="section-label reveal">Quick Access</span>
+    <h2 class="section-title reveal" id="qa-heading">Important Links</h2>
+    <div class="divider centered reveal"></div>
+  </div>
+
+  <div class="cards-grid">
+    <!-- Card 1: General Notice -->
+    <a href="https://pust.ac.bd/notices/general"
+       target="_blank" rel="noopener"
+       class="access-card card-1 reveal"
+       aria-label="Open General Notices in new tab">
+      <div class="card-glow" aria-hidden="true"></div>
+      <div class="card-icon" aria-hidden="true">📢</div>
+      <span class="card-label">University Portal</span>
+      <h3 class="card-title">General Notice</h3>
+      <p class="card-desc">
+        Stay updated with the latest official announcements, circulars,
+        and important notifications from PUST.
+      </p>
+      <span class="card-arrow">
+        View Notices <span aria-hidden="true">→</span>
+      </span>
+    </a>
+
+    <!-- Card 2: Admission Notice -->
+    <a href="https://pust.ac.bd/admission"
+       target="_blank" rel="noopener"
+       class="access-card card-2 reveal"
+       aria-label="Open Admission Notice in new tab">
+      <div class="card-glow" aria-hidden="true"></div>
+      <div class="card-icon" aria-hidden="true">🎓</div>
+      <span class="card-label">Prospective Students</span>
+      <h3 class="card-title">Admission Notice</h3>
+      <p class="card-desc">
+        Explore admission requirements, application procedures, and deadlines
+        for the Pharmacy undergraduate program.
+      </p>
+      <span class="card-arrow">
+        Apply Now <span aria-hidden="true">→</span>
+      </span>
+    </a>
+
+    <!-- Card 3: At a Glance -->
+    <a href="https://pust.ac.bd/academic/departments/dept_teachers/D13"
+       target="_blank" rel="noopener"
+       class="access-card card-3 reveal"
+       aria-label="Open Pharmacy Department overview in new tab">
+      <div class="card-glow" aria-hidden="true"></div>
+      <div class="card-icon" aria-hidden="true">⚗️</div>
+      <span class="card-label">Department Profile</span>
+      <h3 class="card-title">At a Glance — Pharmacy Dept.</h3>
+      <p class="card-desc">
+        Meet our distinguished faculty, explore research groups, and discover
+        the full scope of our pharmaceutical sciences program.
+      </p>
+      <span class="card-arrow">
+        Explore Dept. <span aria-hidden="true">→</span>
+      </span>
+    </a>
+  </div>
+</section>
+
+<!-- ── Welcome Section ───────────────────────────────────── -->
+<section id="welcome" aria-labelledby="welcome-heading">
+  <div class="welcome-grid">
+    <!-- Left: Glass Message Card -->
+    <div class="welcome-img-wrap reveal">
+      <div class="welcome-glass-card">
+        <div class="welcome-pill">
+          🌟 Head of Department's Message
+        </div>
+        <p class="welcome-quote">
+          "The Pharmacy Department at PUST is committed to nurturing
+          the next generation of pharmaceutical scientists and healthcare
+          professionals. We blend rigorous academics with hands-on research
+          to prepare graduates who will lead the industry with integrity
+          and expertise."
+        </p>
+        <p class="welcome-author">
+          Department of Pharmacy <br>
+          <span>Pabna University of Science &amp; Technology</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Right: Features -->
+    <div class="reveal">
+      <span class="section-label">About Us</span>
+      <h2 class="section-title" id="welcome-heading">
+        Welcome to Our Department
+      </h2>
+      <div class="divider"></div>
+      <p class="section-sub" style="margin-bottom: 28px;">
+        The Department of Pharmacy at PUST offers a comprehensive and
+        accredited program designed to meet the highest academic and
+        professional standards in pharmaceutical education.
+      </p>
+
+      <div class="welcome-features">
+        <div class="feature-row">
+          <div class="feature-icon">🔬</div>
+          <div class="feature-text">
+            <h4>State-of-the-Art Laboratories</h4>
+            <p>Fully equipped labs for pharmacology, pharmaceutical chemistry, and microbiology research.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">📚</div>
+          <div class="feature-text">
+            <h4>Modern Curriculum</h4>
+            <p>Industry-aligned syllabus covering drug design, clinical pharmacy, and regulatory sciences.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">🤝</div>
+          <div class="feature-text">
+            <h4>Industry Partnerships</h4>
+            <p>Collaborations with pharmaceutical companies for internships and placement opportunities.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">🌍</div>
+          <div class="feature-text">
+            <h4>Research Excellence</h4>
+            <p>Active research programs published in international peer-reviewed journals.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Overview Section ──────────────────────────────────── -->
+<section id="overview" aria-labelledby="overview-heading">
+  <div class="section-centered">
+    <span class="section-label reveal">Academic Programs</span>
+    <h2 class="section-title reveal" id="overview-heading">Department Overview</h2>
+    <p class="section-sub reveal" style="margin: 0 auto 12px;">
+      A comprehensive look at our academic structure, research focus areas, and
+      the opportunities available within the Pharmacy Department.
+    </p>
+    <div class="divider centered reveal"></div>
+  </div>
+
+  <div class="overview-cards">
+    <div class="ov-card reveal">
+      <span class="ov-num">Program</span>
+      <h3>B.Pharm (Hons)</h3>
+      <p>A four-year undergraduate degree covering pharmaceutical sciences, drug technology, clinical pharmacy, and research methodology — accredited and recognized nationally.</p>
+    </div>
+    <div class="ov-card reveal">
+      <span class="ov-num">Research Focus</span>
+      <h3>Drug Discovery &amp; Development</h3>
+      <p>Faculty-led research in natural product chemistry, synthetic drug design, formulation development, and pharmacological evaluation of novel compounds.</p>
+    </div>
+    <div class="ov-card reveal">
+      <span class="ov-num">Core Subjects</span>
+      <h3>Pharmacology &amp; Toxicology</h3>
+      <p>In-depth study of drug mechanisms, therapeutic applications, adverse effects, and safety evaluation through both theoretical and practical coursework.</p>
+    </div>
+    <div class="ov-card reveal">
+      <span class="ov-num">Core Subjects</span>
+      <h3>Pharmaceutical Chemistry</h3>
+      <p>Synthesis, analysis, and characterization of pharmaceutical compounds. Covers medicinal chemistry, quality control, and analytical techniques.</p>
+    </div>
+    <div class="ov-card reveal">
+      <span class="ov-num">Applied Science</span>
+      <h3>Industrial Pharmacy</h3>
+      <p>Formulation science, manufacturing processes, GMP compliance, and pharmaceutical technology for large-scale drug production.</p>
+    </div>
+    <div class="ov-card reveal">
+      <span class="ov-num">Healthcare</span>
+      <h3>Clinical &amp; Hospital Pharmacy</h3>
+      <p>Patient-centered pharmaceutical care, pharmacovigilance, drug information services, and clinical internship programs in partner hospitals.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Student Resources ──────────────────────────────────── -->
+<section id="resources" aria-labelledby="resources-heading">
+  <div class="section-centered">
+    <span class="section-label reveal">For Students</span>
+    <h2 class="section-title reveal" id="resources-heading">Student Resources</h2>
+    <p class="section-sub reveal" style="margin: 0 auto 12px;">
+      Everything you need to support your academic journey in the Pharmacy Department.
+    </p>
+    <div class="divider centered reveal"></div>
+  </div>
+
+  <div class="resources-grid">
+    <div class="res-card reveal">
+      <span class="res-icon">📖</span>
+      <h4>E-Library Access</h4>
+      <p>Access thousands of pharmaceutical journals, textbooks, and research papers through the PUST digital library portal.</p>
+    </div>
+    <div class="res-card reveal">
+      <span class="res-icon">🧪</span>
+      <h4>Lab Schedules</h4>
+      <p>View and manage your practical lab sessions, book lab slots, and access pre-lab study materials online.</p>
+    </div>
+    <div class="res-card reveal">
+      <span class="res-icon">📅</span>
+      <h4>Academic Calendar</h4>
+      <p>Stay on track with the semester schedule, exam timetables, holiday lists, and important academic deadlines.</p>
+    </div>
+    <div class="res-card reveal">
+      <span class="res-icon">🏆</span>
+      <h4>Scholarships</h4>
+      <p>Explore merit-based, need-based, and government scholarship opportunities available to Pharmacy students.</p>
+    </div>
+    <div class="res-card reveal">
+      <span class="res-icon">🎯</span>
+      <h4>Career Services</h4>
+      <p>Resume workshops, interview prep, job placement assistance, and connections to the pharmaceutical industry.</p>
+    </div>
+    <div class="res-card reveal">
+      <span class="res-icon">🔗</span>
+      <h4>Alumni Network</h4>
+      <p>Connect with Pharmacy alumni working in leading pharma companies, hospitals, and research institutions worldwide.</p>
+    </div>
+    <div class="res-card reveal">
+      <span class="res-icon">📝</span>
+      <h4>Exam Results</h4>
+      <p>Check semester exam results, grade sheets, and academic transcripts through the PUST student portal.</p>
+    </div>
+    <div class="res-card reveal">
+      <span class="res-icon">💬</span>
+      <h4>Student Club</h4>
+      <p>Join the Pharmacy Students' Association for seminars, competitions, field visits, and professional development events.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Dashboard Section ─────────────────────────────────── -->
+<section id="dashboard" aria-labelledby="dash-heading">
+  <div class="section-centered">
+    <span class="section-label reveal">Portal</span>
+    <h2 class="section-title reveal" id="dash-heading">Quick Access Dashboard</h2>
+    <div class="divider centered reveal"></div>
+  </div>
+
+  <div class="dashboard-wrap reveal">
+    <div class="dash-header">
+      <div class="dash-dot"></div>
+      <div class="dash-dot"></div>
+      <div class="dash-dot"></div>
+      <span class="dash-title">PUST Pharmacy Portal — Quick Links</span>
+    </div>
+    <div class="dash-body">
+      <div class="dash-row">
+        <div class="dash-item">
+          <span class="dash-item-icon">🏫</span>
+          <div class="dash-item-text">
+            <h5>PUST Homepage</h5>
+            <p>pust.ac.bd</p>
+          </div>
+        </div>
+        <div class="dash-item">
+          <span class="dash-item-icon">📢</span>
+          <div class="dash-item-text">
+            <h5>Notice Board</h5>
+            <p>All university notices</p>
+          </div>
+        </div>
+        <div class="dash-item">
+          <span class="dash-item-icon">🎓</span>
+          <div class="dash-item-text">
+            <h5>Admissions</h5>
+            <p>Apply to PUST</p>
+          </div>
+        </div>
+      </div>
+      <div class="dash-row">
+        <div class="dash-item">
+          <span class="dash-item-icon">👩‍🔬</span>
+          <div class="dash-item-text">
+            <h5>Faculty Directory</h5>
+            <p>Dept. teachers list</p>
+          </div>
+        </div>
+        <div class="dash-item">
+          <span class="dash-item-icon">🔬</span>
+          <div class="dash-item-text">
+            <h5>Research Hub</h5>
+            <p>Publications &amp; projects</p>
+          </div>
+        </div>
+        <div class="dash-item">
+          <span class="dash-item-icon">📊</span>
+          <div class="dash-item-text">
+            <h5>Academic Results</h5>
+            <p>Semester results</p>
+          </div>
+        </div>
+      </div>
+      <div class="dash-row">
+        <div class="dash-item">
+          <span class="dash-item-icon">🏥</span>
+          <div class="dash-item-text">
+            <h5>Clinical Training</h5>
+            <p>Hospital internships</p>
+          </div>
+        </div>
+        <div class="dash-item">
+          <span class="dash-item-icon">📋</span>
+          <div class="dash-item-text">
+            <h5>Forms &amp; Downloads</h5>
+            <p>Official department forms</p>
+          </div>
+        </div>
+        <div class="dash-item">
+          <span class="dash-item-icon">📞</span>
+          <div class="dash-item-text">
+            <h5>Contact Office</h5>
+            <p>Dept. helpdesk</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Contact Section ───────────────────────────────────── -->
+<section id="contact" aria-labelledby="contact-heading">
+  <div class="section-centered" style="margin-bottom: 0;">
+    <span class="section-label reveal">Get in Touch</span>
+    <h2 class="section-title reveal" id="contact-heading">Contact Information</h2>
+    <div class="divider centered reveal"></div>
+  </div>
+
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="contact-item reveal">
+        <div class="contact-icon">📍</div>
+        <div>
+          <h4>Department Address</h4>
+          <p>Department of Pharmacy<br>
+             Pabna University of Science and Technology<br>
+             Pabna-6600, Rajshahi Division, Bangladesh</p>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">📧</div>
+        <div>
+          <h4>Email</h4>
+          <p>
+            <a href="mailto:pharmacy@pust.ac.bd">pharmacy@pust.ac.bd</a><br>
+            <a href="mailto:info@pust.ac.bd">info@pust.ac.bd</a>
+          </p>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">🌐</div>
+        <div>
+          <h4>Official Website</h4>
+          <p>
+            <a href="https://pust.ac.bd" target="_blank" rel="noopener">
+              www.pust.ac.bd
+            </a>
+          </p>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <h4>Office Hours</h4>
+          <p>Saturday – Thursday: 9:00 AM – 5:00 PM<br>
+             Friday: Closed</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-map-card reveal">
+      <span class="map-icon" aria-hidden="true">🗺️</span>
+      <h3>Find Us</h3>
+      <p>
+        Located in Pabna, Bangladesh — easily accessible from Dhaka
+        and Rajshahi via highway. The university campus is a 10-minute
+        drive from Pabna city center.
+      </p>
+      <a href="https://maps.google.com/?q=Pabna+University+of+Science+and+Technology"
+         target="_blank" rel="noopener"
+         class="btn btn-ghost" style="margin-top:8px; font-size:0.82rem;">
+        🔍 Open in Google Maps
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────────── -->
+<footer role="contentinfo">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <img src="https://pust.ac.bd/includes/images/pust_logo.png"
+             alt="PUST Logo" loading="lazy" />
+        <span class="footer-logo-text">Pharmacy Dept. · PUST</span>
+      </div>
+      <p class="footer-desc">
+        The Department of Pharmacy at Pabna University of Science and
+        Technology is dedicated to excellence in pharmaceutical education,
+        cutting-edge research, and the development of healthcare professionals
+        who make a lasting impact.
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h5>Quick Links</h5>
+      <ul>
+        <li><a href="https://pust.ac.bd" target="_blank" rel="noopener">PUST Home</a></li>
+        <li><a href="https://pust.ac.bd/notices/general" target="_blank" rel="noopener">General Notices</a></li>
+        <li><a href="https://pust.ac.bd/admission" target="_blank" rel="noopener">Admissions</a></li>
+        <li><a href="https://pust.ac.bd/academic/departments/dept_teachers/D13" target="_blank" rel="noopener">Faculty</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Academics</h5>
+      <ul>
+        <li><a href="#overview">B.Pharm Program</a></li>
+        <li><a href="#overview">Research</a></li>
+        <li><a href="#resources">Library</a></li>
+        <li><a href="#resources">Results</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Contact</h5>
+      <ul>
+        <li><a href="mailto:pharmacy@pust.ac.bd">pharmacy@pust.ac.bd</a></li>
+        <li><a href="#contact">Department Office</a></li>
+        <li><a href="https://maps.google.com/?q=Pabna+University+of+Science+and+Technology" target="_blank" rel="noopener">Campus Map</a></li>
+        <li><a href="#contact">Office Hours</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>
+      &copy; 2025 Department of Pharmacy,
+      <span>Pabna University of Science and Technology</span>.
+      All rights reserved.
+    </p>
+    <p class="footer-dev">
+      Developed by <strong>Tanjim</strong>
+    </p>
+  </div>
+</footer>
+
+<!-- ── Back to Top ───────────────────────────────────────── -->
+<button id="btt" aria-label="Back to top">↑</button>
+
+<!-- ── Scripts ───────────────────────────────────────────── -->
+<script>
+/**
+ * PUST Pharmacy Department Portal — script.js
+ * Developed by Tanjim
+ */
+
+/* ── Loading Screen ───────────────────────────────────────── */
+window.addEventListener('load', () => {
+  const loader = document.getElementById('loader');
+  setTimeout(() => loader.classList.add('hidden'), 900);
+});
+
+/* ── Particle Canvas ──────────────────────────────────────── */
+(function initParticles() {
+  const canvas = document.getElementById('bg-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  let W, H, particles = [], nodes = [], animFrame;
+
+  const COLORS = ['#4F46E5', '#06B6D4', '#7C3AED', '#22D3EE', '#6366F1'];
+  const PARTICLE_COUNT = window.innerWidth < 768 ? 35 : 70;
+  const NODE_COUNT = window.innerWidth < 768 ? 20 : 40;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function randomColor() {
+    return COLORS[Math.floor(Math.random() * COLORS.length)];
+  }
+
+  function createParticle() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      r: Math.random() * 2 + 0.5,
+      color: randomColor(),
+      alpha: Math.random() * 0.5 + 0.2,
+      pulse: Math.random() * Math.PI * 2,
+      pulseSpeed: Math.random() * 0.02 + 0.008,
+    };
+  }
+
+  function createNode() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.2,
+      vy: (Math.random() - 0.5) * 0.2,
+      r: Math.random() * 3 + 1.5,
+      color: randomColor(),
+      alpha: Math.random() * 0.4 + 0.15,
+    };
+  }
+
+  function init() {
+    resize();
+    particles = Array.from({ length: PARTICLE_COUNT }, createParticle);
+    nodes     = Array.from({ length: NODE_COUNT },     createNode);
+  }
+
+  function drawConnections() {
+    const MAX_DIST = 150;
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < MAX_DIST) {
+          const alpha = (1 - dist / MAX_DIST) * 0.12;
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(99,102,241,${alpha})`;
+          ctx.lineWidth = 0.8;
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function update(entity) {
+    entity.x += entity.vx;
+    entity.y += entity.vy;
+    if (entity.x < 0)  entity.x = W;
+    if (entity.x > W)  entity.x = 0;
+    if (entity.y < 0)  entity.y = H;
+    if (entity.y > H)  entity.y = 0;
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw connection web
+    drawConnections();
+
+    // Draw nodes (larger glowing dots)
+    nodes.forEach(n => {
+      update(n);
+      const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 3);
+      grad.addColorStop(0, n.color + 'AA');
+      grad.addColorStop(1, n.color + '00');
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r * 3, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = n.color;
+      ctx.globalAlpha = n.alpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+
+    // Draw floating particles
+    particles.forEach(p => {
+      update(p);
+      p.pulse += p.pulseSpeed;
+      const currentAlpha = p.alpha * (0.7 + 0.3 * Math.sin(p.pulse));
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = currentAlpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+
+    animFrame = requestAnimationFrame(loop);
+  }
+
+  init();
+  loop();
+  window.addEventListener('resize', () => { resize(); });
+})();
+
+/* ── Navbar Scroll State ──────────────────────────────────── */
+(function initNav() {
+  const nav = document.querySelector('nav');
+  const btt = document.getElementById('btt');
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY > 60;
+    nav.classList.toggle('scrolled', scrolled);
+    btt && btt.classList.toggle('visible', window.scrollY > 400);
+  }, { passive: true });
+})();
+
+/* ── Mobile Menu Toggle ───────────────────────────────────── */
+(function initMobileMenu() {
+  const hamburger   = document.getElementById('hamburger');
+  const mobileMenu  = document.getElementById('mobile-menu');
+  if (!hamburger || !mobileMenu) return;
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+})();
+
+/* ── Back to Top ──────────────────────────────────────────── */
+(function initBtt() {
+  const btt = document.getElementById('btt');
+  if (!btt) return;
+  btt.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+
+/* ── Scroll Reveal ────────────────────────────────────────── */
+(function initReveal() {
+  const elements = document.querySelectorAll('.reveal');
+  if (!elements.length) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        // Stagger sibling reveals
+        const siblings = entry.target.parentElement.querySelectorAll('.reveal');
+        let delay = 0;
+        siblings.forEach((sib, idx) => {
+          if (sib === entry.target) delay = idx * 80;
+        });
+        setTimeout(() => entry.target.classList.add('visible'), delay);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  elements.forEach(el => observer.observe(el));
+})();
+
+/* ── Counter Animation ────────────────────────────────────── */
+(function initCounters() {
+  const counters = document.querySelectorAll('[data-count]');
+  if (!counters.length) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el    = entry.target;
+      const target = parseInt(el.dataset.count, 10);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1600;
+      const start  = performance.now();
+
+      function tick(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease out quart
+        const eased = 1 - Math.pow(1 - progress, 4);
+        el.textContent = Math.round(eased * target) + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      observer.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+
+  counters.forEach(c => observer.observe(c));
+})();
+
+/* ── Active Nav Highlight on Scroll ──────────────────────── */
+(function initActiveNav() {
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a[href^="#"], .mobile-menu a[href^="#"]');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+    });
+    navLinks.forEach(link => {
+      link.style.color = link.getAttribute('href') === '#' + current
+        ? 'var(--cyan)' : '';
+    });
+  }, { passive: true });
+})();
+
+</script>
+</body>
+</html>
